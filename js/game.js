@@ -25,12 +25,13 @@
     $('loading')?.classList.add('hidden');
     const panel = $('error');
     if (panel) { panel.classList.remove('hidden'); const why = String((error && (error.message || error.reason)) || error || 'unknown error').slice(0, 220);
-      panel.textContent = 'The 3D scene could not start: ' + why + ' — Check that WebGL / hardware acceleration is enabled, open the game in Chrome (not an in-app browser), and try adding ?quality=low to the address. If it still fails, send this message to the developer.'; }
+      const failed = (window.GT_FAILED || []).length ? ' Files that failed to load: ' + window.GT_FAILED.join(', ') + '.' : '';
+      panel.textContent = 'The 3D scene could not start: ' + why + '.' + failed + ' — Check that WebGL / hardware acceleration is enabled, open the game in Chrome (not an in-app browser), and try adding ?quality=low to the address. If it still fails, send this message to the developer.'; }
     if ($('start')) { $('start').disabled = true; $('start').textContent = '3D unavailable'; }
   }
   window.addEventListener('error', e => { if (!CM.ready) fail(e.error || e.message); });
   try {
-    if (!T || !CM.createStadium || !CM.createPlayer) throw new Error('Missing game files');
+    if (!T || !CM.createStadium || !CM.createPlayer) throw new Error('Missing game files: ' + [!T && 'assets/three.min.js', !CM.createStadium && 'js/stadium.js', !CM.createPlayer && 'js/players.js'].filter(Boolean).join(', '));
     const scene = new T.Scene();
     const renderer = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
     renderer.outputColorSpace = T.SRGBColorSpace;
