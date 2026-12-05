@@ -24,7 +24,8 @@
     console.error(error);
     $('loading')?.classList.add('hidden');
     const panel = $('error');
-    if (panel) { panel.classList.remove('hidden'); panel.textContent = 'The 3D scene could not start. Extract the whole folder, then open index.html in a browser with WebGL enabled.'; }
+    if (panel) { panel.classList.remove('hidden'); const why = String((error && (error.message || error.reason)) || error || 'unknown error').slice(0, 220);
+      panel.textContent = 'The 3D scene could not start: ' + why + ' — Check that WebGL / hardware acceleration is enabled, open the game in Chrome (not an in-app browser), and try adding ?quality=low to the address. If it still fails, send this message to the developer.'; }
     if ($('start')) { $('start').disabled = true; $('start').textContent = '3D unavailable'; }
   }
   window.addEventListener('error', e => { if (!CM.ready) fail(e.error || e.message); });
@@ -355,7 +356,7 @@
     });
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&phase!=='intro'&&phase!=='over')togglePause();});
     renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;call('Graphics paused.','Reload to restore the graphics context.');});
-    try{const saved=localStorage.getItem('cm-quality');if(['low','balanced','high','ultra','cinematic'].includes(saved))qualityMode=saved;}catch(e){}$('quality').value=qualityMode;
+    try{const saved=localStorage.getItem('cm-quality');if(['low','balanced','high','ultra','cinematic'].includes(saved))qualityMode=saved;else if(matchMedia('(pointer:coarse)').matches)qualityMode='balanced';}catch(e){}try{const q=new URLSearchParams(location.search).get('quality');if(['low','balanced','high','ultra','cinematic'].includes(q))qualityMode=q;}catch(e){}$('quality').value=qualityMode;
     window.addEventListener('resize',resize);setQuality();updateAim();updateUI();resetField();ball.position.set(.2,1.1,-23);
     let previous=performance.now();
     function loop(now){
